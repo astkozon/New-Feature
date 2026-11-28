@@ -101,45 +101,40 @@ type ListResponse struct {
 }
 
 
-/// списки ...new...
-type Category struct {
+////////////////////// Добавил новые сущьности и списки 
+
+
+// новая сущность для правил и разделов
+type Category struct{
 	ID int64 `json:"id"`
-	Name string `json:"name"`
-	Description string `json:"description"`
-	CreatedAt time.Time `json:"created_at"`
+	Name string `json"name"`
+	Description string `json"description"`
+	CreatedAt time.Time `json"created_at"` ///time.Time время которое берется из чс пояса точное
 }
- ///для обычного смертного пользователя
-type QA struct {
-	ID int64 `json:"id"`
-	KeyID int64 `json:"key_id"`
-	SenderID *int64 `json:"sender_id"`
-	CategoryID int64 `json:"category_id"`
-	Title string `json:"title"`
-	Content string `json:"content"`  ///текст вопроса заменил на c description на content ... content это вопрос пользователя
-	Tags []string `json:"tags"`
-	StatusID int64 `json:"status_id"`
-	CreatedAt time.Time `json:"created_at"`
+/// QA это обьявлеенная модель вопроса
+type QA struct{
+	ID int64 `json"id"`
+	KeyID int64 `'json"key_id`
+	SenderID *int64 `json"sender_id"`
+	Title string `json"title"`
+	Content string `json"content"`
+	Tags []string `json"tags"`
+	StatusID int64 `json"status_id"`
+	CreatedAt time.Time `json"created_at"` ///time.Time время которое берется из чс пояса точное ... CreatedAt -- создано в...
+
 }
-///для вышей знати (супр-админ)
+///это для post и put категорий  - супер админ
 type CategoryRequest struct {
-	Name string `json:"name" validate:"required,max=255"`
-	Description string `json:"description" validate:"max=2000"` ///тут description правило дя супер админа .. новая задача /// Это свод правил 
-	//свод правил которое польщователь читает перед отправкой вопрос
+	Name string `json"name" validate:"required,max=255"`
+	Description string `json"description" validate:"max=2000"`
+}
+///обновлениедля связи с категорией
+type CreateQARequest struct {
+	KeyID int64 `json"key_id" validate:"required,min=1"`
+	SenderID *int64 `json"sender_id" validate:"required,min=1"`
+	CategoryID int64 `json"category_id" validate:"required,min=1"`
+	Title string `json"title" validate:"required,max=500"`
+	Content string `json"content" validate:"required,max=10000"`
+	Tags []string `json"tags" validate:"required,max=20,dive,max=50"`
 
 }
-
-
-type CreateQACategory struct{
-	KeyID int64 `json:"key_id" validate:"required,min=1"`
-	SenderID *int64 `json:"sender_id" validte:"required,min=1"`
-	CategoryID int64 `json:"category_id" validate:"required,min1"`
-	Title string `json:"title" validate:"required,max=500"`
-	Content string `json:"content" validate:"required,max=10000"`
-	Tags []string `json:"tags" validate:"max=20,dive,max=50"`
-}
-
-
-
-
-
-

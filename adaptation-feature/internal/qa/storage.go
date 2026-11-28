@@ -29,13 +29,6 @@ type Store interface {
 	// Publish / Reject — финальные действия админа.
 	Publish(ctx context.Context, id int64, reviewerID int64, now time.Time) (*QA, error)
 	Reject(ctx context.Context, id int64, reviewerID int64, comment string, now time.Time) (*QA, error)
-	
-	
-	//новые методы для категорий ...new...
-	CreateCategory(ctx content.Context,c *Category)(*Category, error)
-	UpdateCategory(ctx content.Content, id int64, req CreategoryRequest)(*Category, error)
-	DeletCategory(ctx content.Content, id int64) error
-	ListCategories(ctx content.Content)([]Category, error)
 }
 
 type pgStore struct{ db *sql.DB }
@@ -43,7 +36,7 @@ type pgStore struct{ db *sql.DB }
 func NewStore(db *sql.DB) Store { return &pgStore{db: db} }
 
 const qaColumns = `
-	id, key_id, sender_id, category_id, title, content, tags, status_id, created_at,
+	id, key_id, sender_id, type_forum_id, title, description, tags, status_id, created_at,
 	moderator_id, COALESCE(answer, ''), answered_at, reviewer_id, COALESCE(review_comment, ''), reviewed_at
 `
 
@@ -94,9 +87,9 @@ func (s *pgStore) Create(ctx context.Context, q *QA) (*QA, error) {
 	}
 
 	const qsql = `
-		INSERT INTO qa_a (key_id, sender_id, category_id, title, content, tags, status_id)
+		INSERT INTO qa_a (key_id, sender_id, type_forum_id, title, description, tags, status_id)
 		VALUES ($1, $2, COALESCE($3, 2), $4, $5, $6, $7)
-		RETURNING ` + qaColumns ///заменил description на content
+		RETURNING ` + qaColumns
 
 	out := *q
 	if err := scanQA(s.db.QueryRowContext(ctx, qsql,
